@@ -1,0 +1,47 @@
+name: miu-armbian
+services:
+  web:
+    build:
+      context: .
+      additional_contexts:
+        oled_face: ../../ESP32-khung-code/oled-face/oled_face
+    environment:
+      MIU_INITIAL_ADMIN_PASSWORD: ${MIU_INITIAL_ADMIN_PASSWORD:-}
+      MQTT_HOST: mosquitto
+      MIU_MQTT_USER: miu-web
+      MIU_MQTT_PASSWORD_FILE: /run/secrets/miu-mqtt-password
+      MIU_MQTT_LIVE_ONLY: "true"
+      MIU_LIVE_ENABLED: "true"
+      MIU_DB_PATH: /app/data/miu.sqlite3
+      VIENEU_URL: http://tts:8001
+    ports:
+      - "${MIU_AP_IP:-192.168.50.1}:8091:8000"
+    networks: [default, smartroom]
+    secrets: [miu-mqtt-password]
+    volumes:
+      - telemetry_data:/app/data
+    restart: unless-stopped
+  tts:
+    profiles: [voice]
+    build:
+      context: .
+      dockerfile: Dockerfile.voice
+    environment:
+      HF_HOME: /hf-cache
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    cpus: 1.0
+    mem_limit: 768m
+    volumes:
+      - voice_models:/hf-cache
+    restart: unless-stopped
+networks:
+  smartroom:
+    external: true
+secrets:
+  miu-mqtt-password:
+    file: ../../private/miu-mqtt-password
+volumes:
+  telemetry_data:
+  voice_models:

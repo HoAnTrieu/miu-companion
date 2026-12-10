@@ -1,0 +1,63 @@
+name: companion-lab
+services:
+  web:
+    build: &lab_build
+      context: .
+      additional_contexts:
+        oled_face: ../../ESP32-khung-code/oled-face/oled_face
+    environment:
+      MIU_INITIAL_ADMIN_PASSWORD: ${MIU_INITIAL_ADMIN_PASSWORD:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      MIU_GROQ_HTTPS_PROXY: ${MIU_GROQ_HTTPS_PROXY:-}
+      VIENEU_URL: ${VIENEU_URL:-http://tts:8001}
+      MIU_DB_PATH: /app/data/miu.sqlite3
+      MIU_LIVE_ENABLED: ${MIU_LIVE_ENABLED:-false}
+    ports:
+      - "${MIU_LAB_BIND:-127.0.0.1}:${MIU_LAB_WEB_PORT:-8091}:8000"
+    volumes:
+      - telemetry_data:/app/data
+    depends_on: [mosquitto, nodered]
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports:
+      - "${MIU_LAB_BIND:-127.0.0.1}:${MIU_LAB_MQTT_PORT:-1883}:1883"
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+  tts:
+    profiles: [voice]
+    build:
+      context: .
+      dockerfile: Dockerfile.voice
+    cpus: 1.0
+    mem_limit: 768m
+    environment:
+      HF_HOME: /hf-cache
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    volumes:
+      - voice_models:/hf-cache
+  miu-body-sim:
+    build: *lab_build
+    command: ["python", "-u", "simulator.py"]
+    environment:
+      DEVICE_ID: miu-body-sim
+    depends_on: [mosquitto]
+  room-sim:
+    build: *lab_build
+    command: ["python", "-u", "simulator.py"]
+    environment:
+      DEVICE_ID: room-sim
+    depends_on: [mosquitto]
+  nodered:
+    image: nodered/node-red:5.0.7
+    environment:
+      FLOWS: flows.json
+    ports:
+      - "127.0.0.1:${MIU_LAB_NODERED_PORT:-1891}:1880"
+    volumes:
+      - ./flows.json:/data/flows.json:ro
+    depends_on: [mosquitto]
+volumes:
+  voice_models:
+  telemetry_data:

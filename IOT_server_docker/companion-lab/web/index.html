@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Miu · ESP32 thật</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/face.js"></script>
+  <script defer src="/auth.js"></script>
+  <script defer src="/dashboard.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <section id="login-gate" class="login-gate" aria-labelledby="login-title">
+    <div class="login-card">
+      <span class="badge">Miu trên mạng nội bộ</span>
+      <h1 id="login-title">Chào bạn, Miu đang đợi.</h1>
+      <p>Đăng nhập để xem cảm biến thật và điều khiển thiết bị.</p>
+      <form id="login-form">
+        <label>Tên đăng nhập<input name="username" autocomplete="username" required value="admin"></label>
+        <label>Mật khẩu<input name="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit">Đăng nhập</button>
+      </form>
+      <p id="login-status" role="status"></p>
+      <small>Đăng nhập bằng tài khoản admin và mật khẩu bạn đã đặt khi khởi tạo hệ thống.</small>
+    </div>
+  </section>
+  <div id="page" hidden>
+  <header class="mast">
+    <div class="mark" aria-hidden="true"><i></i><i></i></div>
+    <div><h1>Miu</h1><p>Bé AI · Companion Lab</p></div>
+    <span class="badge live-badge" id="header-connection">Cảm biến thật</span>
+    <button id="logout" type="button">Đăng xuất</button>
+  </header>
+  <main>
+    <nav class="dashboard-tabs" aria-label="Điều hướng dashboard">
+      <button type="button" class="tab-active" data-tab-target="overview-panel" aria-current="page">Tổng quan</button>
+      <button type="button" data-tab-target="settings-panel">Cài đặt & dữ liệu</button>
+    </nav>
+    <div id="overview-panel" class="dashboard-panel">
+    <section class="history-overview" aria-labelledby="history-title">
+      <div class="section-head"><div><h2 id="history-title">Không khí quanh Miu</h2>
+        <p>Nhiệt độ và độ ẩm từ DHT11 trên thiết bị thật. Không nội suy khi mất kết nối.</p></div>
+        <div class="history-period" role="group" aria-label="Khoảng thời gian">
+          <button type="button" data-period="hour">1 giờ</button>
+          <button type="button" data-period="day" aria-pressed="true">1 ngày</button>
+          <button type="button" data-period="month">30 ngày</button>
+        </div>
+      </div>
+      <div class="history-main">
+        <div class="history-reading"><small>Đo gần nhất</small><strong id="history-temperature">—</strong><span>°C</span>
+          <p id="history-humidity">— %RH</p><small id="history-freshness">Chưa có mẫu thật</small></div>
+        <div class="history-plot">
+          <svg id="history-chart" viewBox="0 0 600 180" role="img" aria-label="Biểu đồ nhiệt độ và độ ẩm theo thời gian">
+            <path id="temperature-line" fill="none" stroke="#f2c880" stroke-width="3"></path>
+            <path id="humidity-line" fill="none" stroke="#75ddca" stroke-width="3"></path>
+          </svg>
+          <div class="history-legend"><span>Nhiệt độ</span><span>Độ ẩm</span></div>
+          <p id="history-empty" role="status">Đang đọc dữ liệu đã lưu…</p>
+          <small id="history-range"></small>
+        </div>
+      </div>
+    </section>
+    <section class="stage" aria-labelledby="stage-title">
+      <figure class="preview">
+        <div class="rig" aria-hidden="true">
+          <div class="robot-head" id="robot-head" data-expression="normal" data-phase="idle">
+            <canvas class="robot-screen" id="robot-screen" width="128" height="64"></canvas>
+          </div>
+          <div class="robot-base"></div>
+        </div>
+        <figcaption id="robot-state">Chưa nhận trạng thái từ bé.</figcaption>
+      </figure>
+      <div class="stage-controls">
+        <div class="stage-flags">
+          <span class="badge" id="device-online" role="status">Đang tìm bé…</span>
+          <span class="badge" id="phase" role="status">Đang rảnh</span>
+        </div>
+        <h2 id="stage-title">Nói chuyện với bé</h2>
+        <p>Thử nói: “Bé quay sang trái nhé”. Lệnh rõ ràng sẽ điều khiển ESP32 thật.</p>
+        <div class="microphone">
+          <div class="mic-tools">
+            <button id="mic" type="button">Nói với bé</button>
+            <label class="voice-toggle"><input id="voice" type="checkbox" checked> Đọc câu trả lời</label>
+            <button id="transcribe" type="button" hidden>Chép lời để sửa</button>
+          </div>
+          <p id="mic-status" role="status">Khi dừng ghi, bản ghi được gửi tới Groq nếu đã cấu hình.</p>
+          <audio id="audio" controls hidden></audio>
+          <p id="voice-status" role="status" hidden></p>
+          <audio id="reply-audio" aria-label="Bản đọc của Miu" controls hidden></audio>
+        </div>
+      </div>
+    </section>
+    <section class="chat" aria-labelledby="talk-title">
+      <div class="section-head">
+        <div><h2 id="talk-title">Trò chuyện với Miu thật</h2><p>Hội thoại chạy trên máy chủ local; thiết bị thật báo telemetry qua MQTT.</p></div>
+        <span class="badge" id="ai-mode">Đang kiểm tra AI</span>
+      </div>
+      <div id="messages" class="messages" role="log" aria-label="Hội thoại">
+         <p class="message"><b>Miu</b><span>Em đây anh 💛 Anh muốn kể bé nghe chuyện hôm nay, hay mình cùng làm gì đó nè?</span></p>
+      </div>
+      <button id="continue-story" type="button" hidden>Tiếp tục câu chuyện</button>
+      <div class="suggestions" aria-label="Câu hỏi gợi ý">
+        <button type="button" data-prompt="Nhiệt độ và độ ẩm là bao nhiêu?">Hỏi nhiệt độ, độ ẩm</button>
+          <button type="button" data-prompt="Mã IR mới nhất là gì?">Hỏi mã IR</button>
+          <button type="button" data-prompt="Chào bé, nhìn sang trái đi">Nhìn sang trái</button>
+          <button type="button" data-prompt="học remote tivi vào slot 2">Học IR slot 2</button>
+          <button type="button" data-prompt="bật tivi bằng mã slot 2">Phát IR slot 2</button>
+      </div>
+      <form id="chat-form">
+        <label for="message">Tin nhắn</label>
+        <div class="composer"><input id="message" maxlength="1000" required placeholder="Nhập câu hỏi bằng tiếng Việt…"><button id="send">Gửi</button></div>
+      </form>
+    </section>
+    <section class="bench" aria-labelledby="bench-title">
+      <div class="section-head"><div><h2 id="bench-title">Thiết bị thật</h2><p>ESP32 thật · Wi-Fi · MQTT · Node-RED. Không hiển thị dữ liệu giả lập.</p></div></div>
+      <div class="node-statuses" aria-label="Trạng thái từng node">
+        <article class="node-card"><span class="badge live-badge">Miu ESP32 · Thật</span><strong id="body-online" role="status">Đang tìm…</strong><small>OLED · MG90S · SG90 · INMP441 · loa · DHT11 · IR</small></article>
+        <article class="node-card"><span class="badge live-badge">Body + Room</span><strong id="room-online" role="status">Đang tìm…</strong><small>Một ESP32 đảm nhiệm hai nhóm chức năng logic</small></article>
+      </div>
+      <ol class="route" aria-label="Đường đi dữ liệu">
+        <li>Web</li><li id="broker">MQTT</li><li id="nodered">Node-RED</li><li>ESP32 thật</li>
+      </ol>
+      <p id="transport" class="transport" role="status">Đang kết nối lab…</p>
+      <div class="specimen">
+        <div class="sample-title"><h3>Không khí quanh bé</h3><span class="badge live-badge">DHT11 thật</span></div>
+        <div class="gauges">
+          <div><span>Nhiệt độ</span><strong id="temperature">—</strong><small>°C</small></div>
+          <div><span>Độ ẩm</span><strong id="humidity">—</strong><small>%RH</small></div>
+        </div>
+        <button type="button" data-kind="dht">Làm mới telemetry thật</button>
+        <p id="sample-status" class="sample-status" role="status">Đang kiểm tra dữ liệu đã lưu…</p>
+      </div>
+      <div class="specimen live-sensor">
+        <div class="sample-title"><h3>Trên thiết bị thật</h3><span class="badge live-badge">ESP32 · Wi-Fi</span></div>
+        <p id="live-status" class="sample-status" role="status">Đang kiểm tra kết nối thiết bị thật…</p>
+        <div class="live-readout">
+          <span id="live-temperature">—</span><span id="live-humidity">—</span>
+        </div>
+        <small>Chỉ hiện số khi ESP32 trực tuyến và mẫu DHT11 còn mới. Không thay số giả lập.</small>
+      </div>
+      <div class="specimen ir">
+        <div class="sample-title"><h3>IR</h3><span class="badge live-badge">IR thật</span></div>
+         <p id="ir-value">Chưa có mã IR</p>
+          <small class="hint">IR learn/replay thật sẽ bật sau khi hoàn tất route lệnh live và xác nhận an toàn.</small>
+      </div>
+      <div class="trace">
+        <h3>Nhật ký truyền</h3>
+        <p id="trace-empty">Chưa có mẫu nào được gửi.</p>
+        <ol id="events" aria-live="polite"></ol>
+      </div>
+    </section>
+    </div>
+    <div id="settings-panel" class="dashboard-panel settings-panel" hidden>
+      <section class="account-settings" aria-labelledby="account-title">
+        <h2 id="account-title">Tài khoản & giọng nói</h2>
+        <p>Đổi mật khẩu mặc định trước khi chia sẻ Wi‑Fi của server.</p>
+        <form id="password-form">
+          <label>Mật khẩu hiện tại<input name="current" type="password" autocomplete="current-password" required></label>
+          <label>Mật khẩu mới (tối thiểu 12 ký tự)<input name="newPassword" type="password" autocomplete="new-password" minlength="12" required></label>
+          <button type="submit">Đổi mật khẩu</button>
+          <p id="password-status" role="status"></p>
+        </form>
+        <details class="key-settings" id="key-settings">
+          <summary>Groq API key lưu trên server</summary>
+          <form id="key-form">
+            <label for="groq-key">Groq API key</label>
+            <div class="composer"><input id="groq-key" type="password" autocomplete="new-password" placeholder="gsk_…" required><button id="save-key" type="submit">Lưu key</button></div>
+            <small id="key-status" role="status">Key được mã hóa và lưu trong ổ đĩa server; cần sao lưu cả cơ sở dữ liệu và tệp khóa.</small>
+          </form>
+        </details>
+        <details class="voice-settings">
+          <summary>Cài đặt giọng Miu</summary>
+          <div class="voice-controls">
+            <label for="voice-preset">Giọng đọc</label>
+            <select id="voice-preset">
+              <option value="truc-ly" selected>Trúc Ly</option>
+              <option value="mai-anh">Mai Anh</option>
+              <option value="ai-han">Ái Hân</option>
+            </select>
+            <button id="voice-preview" type="button">Nghe thử</button>
+          </div>
+        </details>
+      </section>
+      <section class="data-settings" aria-labelledby="data-title">
+        <h2 id="data-title">Dữ liệu đã lưu</h2>
+        <p>Chỉ xuất bản ghi DHT11 thật từ MQTT; giờ hiển thị theo thiết bị của bạn.</p>
+        <div class="data-controls"><label>Từ ngày<input id="history-from" type="date"></label>
+          <label>Đến ngày<input id="history-to" type="date"></label>
+          <button id="download-history" type="button">Tải CSV</button></div>
+        <p id="export-status" role="status"></p>
+      </section>
+    <section id="motion" class="motion" aria-labelledby="motion-title">
+        <div class="section-head">
+         <div><h2 id="motion-title">Điều khiển servo thật</h2><p>Lệnh được gửi tới ESP32 qua MQTT và chỉ báo áp dụng sau khi ESP32 trả kết quả.</p></div>
+         <span class="badge live-badge">ESP32 · Thật</span>
+      </div>
+      <div class="motion-grid">
+        <div class="motion-controls">
+          <form id="face-form">
+            <label for="expression">Biểu cảm OLED</label>
+            <div class="composer">
+              <select id="expression">
+                <option value="normal">Bình thường</option>
+                <option value="blink">Nháy mắt</option>
+                <option value="happy">Vui</option>
+                <option value="surprised">Ngạc nhiên</option>
+                <option value="sleepy">Buồn ngủ</option>
+                <option value="alert">Cảnh giác</option>
+              </select>
+              <button>Gửi biểu cảm</button>
+            </div>
+          </form>
+          <form id="servo-form">
+            <div class="axis"><label for="pan">Pan · MG90S</label><output id="pan-value" for="pan">90°</output></div>
+            <input id="pan" type="range" min="60" max="120" value="90">
+            <div class="axis"><label for="tilt">Tilt · SG90</label><output id="tilt-value" for="tilt">90°</output></div>
+            <input id="tilt" type="range" min="60" max="120" value="90">
+            <button>Gửi góc servo</button>
+          </form>
+          <p id="motion-feedback" class="transport" role="status">Góc lệnh: 60–120°. Hãy đảm bảo nguồn servo 5V riêng và GND chung.</p>
+        </div>
+      </div>
+    </section>
+    </div>
+  </main>
+  <footer>Dữ liệu ESP32 thật · MQTT local · Không tự phát IR khi chưa có lệnh rõ ràng</footer>
+  </div>
+</body>
+</html>

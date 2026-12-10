@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 875" role="img" aria-labelledby="title desc">
+  <title id="title">Miu Companion — sơ đồ nối module với ESP32</title>
+  <desc id="desc">Sơ đồ GPIO, các nguồn 3,3 và 5 V, mass chung, nút D4 nối GND, mic I²S RX, ampli I²S TX và hai servo.</desc>
+  <style>
+    text{font-family:system-ui,'Segoe UI',sans-serif;fill:#edf5fa}
+    .heading{font-size:36px;font-weight:720}.label{font-size:20px;font-weight:700}
+    .note{font-size:15px;fill:#bacedb}.pin{font:600 14px monospace;fill:#c9fcf4}
+    .card{fill:#172b3c;stroke:#3d5b70;stroke-width:1.5}
+    .main{fill:#123641;stroke:#79dfce;stroke-width:2}
+    .sig{stroke:#75ddcd;stroke-width:2;fill:none}
+    .ground{stroke:#a7bbc9;stroke-width:2;fill:none}
+    .rail{stroke:#f3c574;stroke-width:2.5;fill:none}
+    .amber{fill:#f3c574}
+  </style>
+  <rect width="1280" height="875" fill="#0f1d29" rx="24"/>
+  <text x="44" y="57" class="heading">Miu Companion · Sơ đồ nối dây</text>
+  <text x="45" y="86" class="note">ESP32 DevKit · Các chân tín hiệu đã khóa · Sơ đồ cấp module, không phải thiết kế PCB</text>
+
+  <rect x="502" y="117" width="276" height="490" rx="18" class="main"/>
+  <text x="640" y="158" text-anchor="middle" class="label">ESP32 DevKit</text>
+  <text x="640" y="184" text-anchor="middle" class="note">Nguồn board: USB 5 V</text>
+  <text x="640" y="585" text-anchor="middle" class="note">GND ESP32 → mass chung</text>
+
+  <rect x="44" y="202" width="292" height="72" rx="10" class="card"/>
+  <text x="60" y="229" class="label">OLED SH1106 · I²C</text>
+  <text x="60" y="253" class="note">SDA / SCL · 0x3C · VCC 3,3 V</text>
+  <path d="M336 227H502 M336 250H502" class="sig"/>
+  <text x="513" y="232" class="pin">GPIO21</text>
+  <text x="513" y="255" class="pin">GPIO22</text>
+
+  <rect x="44" y="293" width="292" height="94" rx="10" class="card"/>
+  <text x="60" y="321" class="label">Mic INMP441 · I²S RX</text>
+  <text x="60" y="346" class="note">BCLK / WS / DOUT</text>
+  <text x="60" y="369" class="note">VDD 3,3 V · L/R → GND</text>
+  <path d="M336 310H502 M336 340H502 M336 370H502" class="sig"/>
+  <text x="513" y="315" class="pin">GPIO32</text>
+  <text x="513" y="345" class="pin">GPIO33</text>
+  <text x="513" y="375" class="pin">GPIO35</text>
+
+  <rect x="44" y="409" width="292" height="62" rx="10" class="card"/>
+  <text x="60" y="435" class="label">DHT11</text>
+  <text x="60" y="457" class="note">DATA · VCC 3,3 V</text>
+  <path d="M336 441H502" class="sig"/>
+  <text x="513" y="446" class="pin">GPIO13</text>
+
+  <rect x="44" y="490" width="292" height="68" rx="10" class="card"/>
+  <text x="60" y="518" class="label">Nút D4 · thường hở</text>
+  <text x="60" y="541" class="note">Nhấn nối GND · pull-up nội</text>
+  <path d="M336 524H502" class="sig"/>
+  <text x="513" y="529" class="pin">GPIO4</text>
+
+  <rect x="944" y="202" width="292" height="87" rx="10" class="card"/>
+  <text x="960" y="231" class="label">MAX98357A · I²S TX</text>
+  <text x="960" y="253" class="note">BCLK / WS / DIN · VIN 5 V</text>
+  <text x="960" y="275" class="note">OUT+ và OUT− → hai cực loa 8 Ω</text>
+  <path d="M778 219H944 M778 243H944 M778 267H944" class="sig"/>
+  <text x="766" y="224" text-anchor="end" class="pin">GPIO26</text>
+  <text x="766" y="248" text-anchor="end" class="pin">GPIO25</text>
+  <text x="766" y="272" text-anchor="end" class="pin">GPIO27</text>
+
+  <rect x="944" y="307" width="292" height="58" rx="10" class="card"/>
+  <text x="960" y="333" class="label">IR Receiver</text>
+  <text x="960" y="355" class="note">OUT/S → ESP32 · VCC 3,3 V</text>
+  <path d="M778 335H944" class="sig"/>
+  <text x="766" y="340" text-anchor="end" class="pin">GPIO16</text>
+
+  <rect x="944" y="380" width="292" height="58" rx="10" class="card"/>
+  <text x="960" y="406" class="label">IR Transmitter V1.2.1</text>
+  <text x="960" y="428" class="note">DAT từ ESP32 · VCC 3,3 V</text>
+  <path d="M778 410H944" class="sig"/>
+  <text x="766" y="415" text-anchor="end" class="pin">GPIO17</text>
+
+  <rect x="944" y="455" width="292" height="60" rx="10" class="card"/>
+  <text x="960" y="482" class="label">Servo MG90S · pan</text>
+  <text x="960" y="504" class="note">PWM 50 Hz · nguồn 5 V riêng</text>
+  <path d="M778 485H944" class="sig"/>
+  <text x="766" y="490" text-anchor="end" class="pin">GPIO23</text>
+
+  <rect x="944" y="529" width="292" height="60" rx="10" class="card"/>
+  <text x="960" y="556" class="label">Servo SG90 · tilt</text>
+  <text x="960" y="578" class="note">PWM 50 Hz · nguồn 5 V riêng</text>
+  <path d="M778 557H944" class="sig"/>
+  <text x="766" y="562" text-anchor="end" class="pin">GPIO14</text>
+
+  <rect x="44" y="632" width="1192" height="200" rx="16" class="card"/>
+  <text x="65" y="665" class="label">Nguồn và mass</text>
+  <path d="M640 607V630" class="ground"/>
+  <path d="M67 696H112" class="rail"/>
+  <text x="128" y="701" class="note"><tspan class="amber">3,3 V ESP32</tspan> → OLED, INMP441, DHT11, IR thu và IR phát. Giữ jumper board mở rộng ở 3,3 V.</text>
+  <path d="M67 729H112" class="rail"/>
+  <text x="128" y="734" class="note"><tspan class="amber">Điểm 5 V ampli</tspan> → VIN MAX98357A. Hai cực loa chỉ nối OUT+ / OUT−, không nối GND.</text>
+  <path d="M67 762H112" class="rail"/>
+  <text x="128" y="767" class="note"><tspan class="amber">Nguồn servo 5 V riêng</tspan> → MG90S + SG90. Không nối đường dương nguồn servo vào 5 V/VIN ESP32.</text>
+  <path d="M67 795H112" class="ground"/>
+  <text x="128" y="800" class="note">GND chung: ESP32, tất cả module, nút D4 và cực âm của các nguồn. Ngắt nguồn trước khi đấu.</text>
+  <text x="45" y="853" class="note">Đối chiếu tên chân trên module thực tế; không suy ra các GPIO không vẽ là còn trống.</text>
+</svg>
